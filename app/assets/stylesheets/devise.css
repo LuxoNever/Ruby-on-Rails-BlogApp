@@ -1,0 +1,91 @@
+/* Estilos adicionales para Devise */
+
+/* Animación de entrada */
+.devise-card {
+  animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Estilos para mensajes de error */
+.field_with_errors input {
+  border-color: #f87171 !important;
+  background-color: #fef2f2;
+}
+
+.field_with_errors label {
+  color: #dc2626;
+}
+
+.error-explanation {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 5px;
+  padding: 15px;
+  margin-bottom: 20px;
+}
+
+.error-explanation h2 {
+  color: #991b1b;
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.error-explanation ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+
+.error-explanation li {
+  color: #991b1b;
+  font-size: 14px;
+  margin-bottom: 5px;
+  padding-left: 20px;
+  position: relative;
+}
+
+.error-explanation li:before {
+  content: "×";
+  position: absolute;
+  left: 0;
+  color: #ef4444;
+  font-weight: bold;
+}
+
+/* Mejorar el checkbox */
+.remember-me input[type="checkbox"] {
+  accent-color: #667eea;
+  cursor: pointer;
+}
+
+.remember-me label {
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Estilos responsivos */
+@media (max-width: 480px) {
+  .devise-card {
+    padding: 30px 20px;
+  }
+  
+  .devise-links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .devise-links a {
+    margin: 0;
+  }
+}

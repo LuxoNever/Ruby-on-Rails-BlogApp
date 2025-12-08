@@ -1,0 +1,557 @@
+<%= form_with(model: article, html: { class: 'article-form', id: 'article-form' }) do |form| %>
+  <!-- Mensajes de error mejorados -->
+  <% if article.errors.any? %>
+    <div class="form-errors" role="alert">
+      <div class="error-header">
+        <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.928-.833-2.698 0L4.342 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+        </svg>
+        <h3>¡Oops! Hay <%= pluralize(article.errors.count, "error") %> que debemos corregir:</h3>
+      </div>
+      <ul class="error-list">
+        <% article.errors.each do |error| %>
+          <li>
+            <svg class="bullet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="12" r="10" stroke-width="2"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12l3 3 5-5"/>
+            </svg>
+            <%= error.full_message %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <!-- Campo Título -->
+  <div class="form-group">
+    <div class="input-wrapper">
+      <div class="input-icon">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+        </svg>
+      </div>
+      <%= form.text_field :title, 
+            class: "form-input",
+            placeholder: " ",
+            required: true,
+            id: "article_title",
+            maxlength: "200" %>
+      <label for="article_title" class="input-label">
+        <span class="label-text">Título del artículo</span>
+        <span class="required-asterisk">*</span>
+      </label>
+      <div class="input-line"></div>
+      <div class="char-counter" id="title-counter">0/200</div>
+    </div>
+    <div class="input-hint">Escribe un título llamativo y descriptivo</div>
+  </div>
+
+  <!-- Campo Contenido -->
+  <div class="form-group">
+    <div class="input-wrapper">
+      <div class="input-icon">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+      </div>
+      <%= form.text_area :content, 
+            rows: 15,
+            class: "form-textarea",
+            placeholder: " ",
+            required: true,
+            id: "article_content" %>
+      <label for="article_content" class="textarea-label">
+        <span class="label-text">Contenido</span>
+        <span class="required-asterisk">*</span>
+      </label>
+      <div class="textarea-line"></div>
+      <div class="word-counter" id="word-counter">0 palabras</div>
+    </div>
+    <div class="input-hint">Usa Markdown para formato: **negrita**, *cursiva*, `código`</div>
+  </div>
+
+<!-- Después del campo content, antes de form-actions -->
+
+<% if current_user && (current_user.admin? || current_user.moderator?) %>
+  <div class="form-group">
+    <div class="checkbox-field">
+      <label class="checkbox-label">
+        <%= f.check_box :published, class: "checkbox-input", id: "article_published" %>
+        <span class="checkbox-custom">
+          <svg class="check-icon" viewBox="0 0 12 10">
+            <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
+          </svg>
+        </span>
+        <span class="checkbox-text">Publicar artículo</span>
+      </label>
+    </div>
+    <small class="hint-text">
+      Si está marcado, el artículo será visible para todos los usuarios.
+      Si no, solo será visible para ti y administradores.
+    </small>
+  </div>
+<% end %>
+
+<!-- Agregar estilos para el checkbox field -->
+<style>
+  .checkbox-field {
+    margin: 30px 0;
+    padding: 20px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+  }
+  
+  .checkbox-label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  
+  .checkbox-input {
+    display: none;
+  }
+  
+  .checkbox-custom {
+    width: 24px;
+    height: 24px;
+    border: 2px solid #cbd5e0;
+    border-radius: 6px;
+    margin-right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    background: white;
+  }
+  
+  .checkbox-input:checked + .checkbox-custom {
+    background: #10b981;
+    border-color: #10b981;
+  }
+  
+  .check-icon {
+    width: 14px;
+    height: 11px;
+    stroke: white;
+    stroke-width: 3;
+    fill: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  
+  .checkbox-input:checked + .checkbox-custom .check-icon {
+    opacity: 1;
+  }
+  
+  .checkbox-text {
+    font-size: 16px;
+    color: #1e293b;
+    font-weight: 500;
+  }
+  
+  .hint-text {
+    display: block;
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 8px;
+    margin-left: 36px;
+    line-height: 1.5;
+  }
+</style>
+
+
+
+
+  <!-- Botones de acción -->
+  <div class="form-actions">
+    <div class="button-group">
+      <%= form.submit article.persisted? ? "Actualizar Artículo" : "Publicar Artículo", 
+            class: "submit-button primary",
+            data: { disable_with: article.persisted? ? "Actualizando..." : "Publicando..." } %>
+      
+      <%= link_to "Cancelar", articles_path, class: "cancel-button" %>
+    </div>
+    
+    <div class="form-tips">
+      <div class="tip">
+        <svg class="tip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span>Tu artículo será visible para todos los usuarios</span>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<style>
+  /* Estilos para el formulario de artículo */
+  .article-form {
+    animation: slideUp 0.6s ease-out;
+  }
+  
+  .form-errors {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    border: 2px solid #fecaca;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+    animation: slideDown 0.5s ease-out;
+  }
+  
+  .error-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+  
+  .error-icon {
+    width: 24px;
+    height: 24px;
+    color: #dc2626;
+    margin-right: 10px;
+  }
+  
+  .error-header h3 {
+    color: #991b1b;
+    font-size: 16px;
+    margin: 0;
+  }
+  
+  .error-list {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+  }
+  
+  .error-list li {
+    display: flex;
+    align-items: center;
+    color: #991b1b;
+    margin-bottom: 8px;
+    padding-left: 10px;
+  }
+  
+  .bullet-icon {
+    width: 16px;
+    height: 16px;
+    color: #dc2626;
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+  
+  .form-group {
+    margin-bottom: 30px;
+    position: relative;
+  }
+  
+  .input-wrapper {
+    position: relative;
+  }
+  
+  .input-icon {
+    position: absolute;
+    left: 16px;
+    top: 20px;
+    color: #94a3b8;
+    width: 20px;
+    height: 20px;
+    z-index: 2;
+    transition: color 0.3s ease;
+  }
+  
+  .form-input,
+  .form-textarea {
+    width: 100%;
+    padding: 20px 20px 20px 52px;
+    font-size: 16px;
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 1;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  
+  .form-textarea {
+    resize: vertical;
+    min-height: 200px;
+    line-height: 1.6;
+  }
+  
+  .form-input:focus,
+  .form-textarea:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+  
+  .input-label,
+  .textarea-label {
+    position: absolute;
+    left: 52px;
+    top: 22px;
+    color: #94a3b8;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    pointer-events: none;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    background: white;
+    padding: 0 4px;
+    border-radius: 4px;
+  }
+  
+  .textarea-label {
+    top: 22px;
+  }
+  
+  .required-asterisk {
+    color: #ef4444;
+    margin-left: 4px;
+  }
+  
+  .form-input:focus + .input-label,
+  .form-input:not(:placeholder-shown) + .input-label,
+  .form-textarea:focus + .textarea-label,
+  .form-textarea:not(:placeholder-shown) + .textarea-label {
+    top: -10px;
+    font-size: 12px;
+    color: #3b82f6;
+    transform: translateY(0);
+    background: white;
+    z-index: 3;
+  }
+  
+  .input-line,
+  .textarea-line {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    transition: width 0.3s ease;
+    border-radius: 1px;
+  }
+  
+  .form-input:focus ~ .input-line,
+  .form-textarea:focus ~ .textarea-line {
+    width: 100%;
+  }
+  
+  .char-counter,
+  .word-counter {
+    position: absolute;
+    right: 16px;
+    bottom: 12px;
+    font-size: 12px;
+    color: #94a3b8;
+    transition: color 0.3s ease;
+  }
+  
+  .form-input:focus ~ .char-counter,
+  .form-textarea:focus ~ .word-counter {
+    color: #3b82f6;
+  }
+  
+  .input-hint {
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 8px;
+    margin-left: 16px;
+  }
+  
+  .form-actions {
+    margin-top: 40px;
+  }
+  
+  .button-group {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  
+  .submit-button {
+    flex: 1;
+    padding: 16px 32px;
+    font-size: 16px;
+    font-weight: 600;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+  }
+  
+  .submit-button.primary {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  }
+  
+  .submit-button.primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+  }
+  
+  .cancel-button {
+    padding: 16px 32px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #64748b;
+    background: #f1f5f9;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    text-decoration: none;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+  
+  .cancel-button:hover {
+    background: #e2e8f0;
+    color: #475569;
+  }
+  
+  .form-tips {
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+  }
+  
+  .tip {
+    display: flex;
+    align-items: center;
+    color: #64748b;
+    font-size: 14px;
+  }
+  
+  .tip-icon {
+    width: 18px;
+    height: 18px;
+    margin-right: 10px;
+    color: #94a3b8;
+  }
+  
+  /* Animaciones */
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  /* Responsive */
+  @media (max-width: 768px) {
+    .button-group {
+      flex-direction: column;
+    }
+    
+    .form-input,
+    .form-textarea {
+      padding: 16px 16px 16px 48px;
+    }
+    
+    .input-label,
+    .textarea-label {
+      left: 48px;
+    }
+    
+    .input-icon {
+      left: 16px;
+      top: 16px;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Contador de caracteres para el título
+    const titleInput = document.getElementById('article_title');
+    const titleCounter = document.getElementById('title-counter');
+    
+    if (titleInput && titleCounter) {
+      titleInput.addEventListener('input', function() {
+        const length = this.value.length;
+        titleCounter.textContent = `${length}/200`;
+        
+        if (length > 180) {
+          titleCounter.style.color = '#ef4444';
+        } else if (length > 150) {
+          titleCounter.style.color = '#f59e0b';
+        } else {
+          titleCounter.style.color = '#3b82f6';
+        }
+      });
+      
+      // Inicializar contador
+      titleCounter.textContent = `${titleInput.value.length}/200`;
+    }
+    
+    // Contador de palabras para el contenido
+    const contentTextarea = document.getElementById('article_content');
+    const wordCounter = document.getElementById('word-counter');
+    
+    if (contentTextarea && wordCounter) {
+      contentTextarea.addEventListener('input', function() {
+        const text = this.value.trim();
+        const wordCount = text === '' ? 0 : text.split(/\s+/).length;
+        wordCounter.textContent = `${wordCount} palabras`;
+        
+        if (wordCount > 1000) {
+          wordCounter.style.color = '#ef4444';
+        } else if (wordCount > 500) {
+          wordCounter.style.color = '#f59e0b';
+        } else {
+          wordCounter.style.color = '#3b82f6';
+        }
+      });
+      
+      // Inicializar contador
+      const initialText = contentTextarea.value.trim();
+      const initialWordCount = initialText === '' ? 0 : initialText.split(/\s+/).length;
+      wordCounter.textContent = `${initialWordCount} palabras`;
+    }
+    
+    // Efecto de focus en inputs
+    const inputs = document.querySelectorAll('.form-input, .form-textarea');
+    inputs.forEach(input => {
+      input.addEventListener('focus', function() {
+        this.parentElement.classList.add('focused');
+      });
+      
+      input.addEventListener('blur', function() {
+        if (!this.value) {
+          this.parentElement.classList.remove('focused');
+        }
+      });
+      
+      // Comprobar si hay valor al cargar
+      if (input.value) {
+        input.parentElement.classList.add('focused');
+      }
+    });
+  });
+</script>

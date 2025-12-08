@@ -1,0 +1,56 @@
+<div class="article-edit" style="max-width: 800px; margin: 0 auto; padding: 20px;">
+  <div style="margin-bottom: 2rem;">
+    <%= link_to "← Volver al artículo", article_path(@article), 
+                style: "text-decoration: none; color: #007bff; font-weight: bold;" %>
+    <%= link_to "← Volver a artículos", articles_path, 
+                style: "text-decoration: none; color: #007bff; font-weight: bold; margin-left: 1rem;" %>
+  </div>
+
+  <h1 style="font-size: 1.8rem; margin-bottom: 1.5rem; color: #333;">Editar Artículo</h1>
+
+  <%= form_with(model: @article, local: true) do |form| %>
+    <% if @article.errors.any? %>
+      <div style="background: #f8d7da; color: #721c24; padding: 15px; margin-bottom: 20px; border-radius: 4px;">
+        <h2 style="font-size: 1.2rem; margin-top: 0;">Se encontraron <%= pluralize(@article.errors.count, "error") %>:</h2>
+        <ul style="margin-bottom: 0;">
+          <% @article.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div style="margin-bottom: 1.5rem;">
+      <%= form.label :title, "Título", style: "display: block; margin-bottom: 0.5rem; font-weight: bold;" %>
+      <%= form.text_field :title, 
+            style: "width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;",
+            placeholder: "Escribe el título del artículo" %>
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+      <%= form.label :content, "Contenido", style: "display: block; margin-bottom: 0.5rem; font-weight: bold;" %>
+      <%= form.text_area :content, 
+            rows: 15,
+            style: "width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;",
+            placeholder: "Escribe el contenido de tu artículo aquí..." %>
+    </div>
+
+    <% if current_user.admin? || current_user.moderator? %>
+      <div style="margin-bottom: 1.5rem;">
+        <%= form.label :status, "Estado", style: "display: block; margin-bottom: 0.5rem; font-weight: bold;" %>
+        <%= form.select :status, 
+              [['Borrador', 'draft'], ['Publicado', 'published'], ['Archivado', 'archived']],
+              {},
+              style: "width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;" %>
+      </div>
+    <% end %>
+
+    <div style="display: flex; gap: 10px;">
+      <%= form.submit "Actualizar Artículo", 
+            style: "background: #007bff; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 1rem;" %>
+      
+      <%= link_to "Cancelar", article_path(@article), 
+            style: "background: #6c757d; color: white; padding: 0.75rem 1.5rem; text-decoration: none; border-radius: 4px; font-weight: bold; display: inline-block;" %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,839 @@
+<!-- app/views/devise/sessions/new.html.erb -->
+
+<!-- Contenedor del formulario con animaciones escalonadas -->
+<div class="form-content">
+  <!-- Título con animación -->
+  <div class="form-header">
+    <h2 class="form-title">
+      <span class="title-text">Iniciar Sesión</span>
+      <span class="title-underline"></span>
+    </h2>
+    <p class="form-subtitle">Accede a tu cuenta para comenzar a compartir</p>
+  </div>
+
+  <!-- Formulario -->
+  <%= form_for(resource, as: resource_name, url: session_path(resource_name), 
+               html: { class: 'login-form', id: 'loginForm' }) do |f| %>
+    
+    <!-- Grupo de email con ícono -->
+    <div class="form-group">
+      <div class="input-wrapper">
+        <div class="input-icon">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+        </div>
+        <%= f.email_field :email, 
+              autofocus: true, 
+              autocomplete: "email",
+              placeholder: " ",
+              required: true,
+              class: "form-input",
+              id: "user_email" %>
+        <label for="user_email" class="input-label">
+          <span class="label-text">Correo electrónico</span>
+          <span class="required-asterisk">*</span>
+        </label>
+        <div class="input-line"></div>
+      </div>
+      <div class="input-hint">Introduce tu dirección de correo electrónico</div>
+    </div>
+
+    <!-- Grupo de contraseña con ícono -->
+    <div class="form-group">
+      <div class="input-wrapper">
+        <div class="input-icon">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+        </div>
+        <%= f.password_field :password, 
+              autocomplete: "current-password",
+              placeholder: " ",
+              required: true,
+              class: "form-input",
+              id: "user_password" %>
+        <label for="user_password" class="input-label">
+          <span class="label-text">Contraseña</span>
+          <span class="required-asterisk">*</span>
+        </label>
+        <div class="input-line"></div>
+        <button type="button" class="password-toggle" id="togglePassword">
+          <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+          </svg>
+        </button>
+      </div>
+      <div class="input-hint">Mínimo 6 caracteres</div>
+    </div>
+
+    <!-- Recordar sesión -->
+    <% if devise_mapping.rememberable? %>
+      <div class="remember-section">
+        <label class="checkbox-label">
+          <%= f.check_box :remember_me, class: "checkbox-input", id: "remember_me" %>
+          <span class="checkbox-custom">
+            <svg class="check-icon" viewBox="0 0 12 10">
+              <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
+            </svg>
+          </span>
+          <span class="checkbox-text">Mantener sesión iniciada</span>
+        </label>
+        <div class="hint-text">No marques esta opción en dispositivos públicos</div>
+      </div>
+    <% end %>
+
+    <!-- Botón de enviar -->
+    <div class="form-actions">
+      <%= f.submit "Iniciar sesión", 
+            class: "submit-button",
+            data: { disable_with: "Iniciando sesión..." } %>
+      
+      <div class="submit-hint">
+        <svg class="hint-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span>Presiona Enter para enviar</span>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Enlaces de navegación -->
+  <div class="form-links">
+    <div class="links-grid">
+      <%= link_to new_password_path(resource_name), class: "link-item" do %>
+        <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+        </svg>
+        <span class="link-text">¿Olvidaste tu contraseña?</span>
+      <% end %>
+      
+      <%= link_to new_registration_path(resource_name), class: "link-item" do %>
+        <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+        </svg>
+        <span class="link-text">Crear nueva cuenta</span>
+      <% end %>
+    </div>
+    
+    <div class="divider">
+      <span class="divider-line"></span>
+      <span class="divider-text">o también</span>
+      <span class="divider-line"></span>
+    </div>
+    
+    <div class="social-login">
+      <p class="social-text">Accede más rápido con</p>
+      <div class="social-buttons">
+        <button type="button" class="social-button google" disabled>
+          <svg class="social-icon" viewBox="0 0 24 24">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          <span>Google</span>
+        </button>
+        
+        <button type="button" class="social-button github" disabled>
+          <svg class="social-icon" viewBox="0 0 24 24">
+            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+          </svg>
+          <span>GitHub</span>
+        </button>
+      </div>
+      <p class="social-note">(Funcionalidad en desarrollo)</p>
+    </div>
+  </div>
+
+  <!-- Usuarios de prueba (solo desarrollo) -->
+  <% if Rails.env.development? %>
+    <div class="test-users">
+      <div class="test-users-header">
+        <svg class="test-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+        <h3 class="test-title">Credenciales de prueba</h3>
+      </div>
+      <div class="test-users-grid">
+        <div class="test-user admin">
+          <div class="test-user-badge">ADMIN</div>
+          <div class="test-user-info">
+            <span class="test-email">admin@blog.com</span>
+            <span class="test-password">password123</span>
+          </div>
+        </div>
+        
+        <div class="test-user moderator">
+          <div class="test-user-badge">MOD</div>
+          <div class="test-user-info">
+            <span class="test-email">moderator@blog.com</span>
+            <span class="test-password">password123</span>
+          </div>
+        </div>
+        
+        <div class="test-user user">
+          <div class="test-user-badge">USER</div>
+          <div class="test-user-info">
+            <span class="test-email">user@blog.com</span>
+            <span class="test-password">password123</span>
+          </div>
+        </div>
+      </div>
+      <p class="test-note">Solo para entorno de desarrollo</p>
+    </div>
+  <% end %>
+</div>
+
+<!-- JavaScript para interacciones -->
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Mostrar/ocultar contraseña
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('user_password');
+    
+    if (togglePassword && passwordInput) {
+      togglePassword.addEventListener('click', function() {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        
+        // Cambiar ícono
+        const eyeIcon = this.querySelector('.eye-icon');
+        if (type === 'text') {
+          eyeIcon.innerHTML = `
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L6.59 6.59m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+          `;
+        } else {
+          eyeIcon.innerHTML = `
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+          `;
+        }
+      });
+    }
+    
+    // Efectos de focus en inputs
+    const inputs = document.querySelectorAll('.form-input');
+    inputs.forEach(input => {
+      input.addEventListener('focus', function() {
+        this.parentElement.classList.add('focused');
+      });
+      
+      input.addEventListener('blur', function() {
+        if (!this.value) {
+          this.parentElement.classList.remove('focused');
+        }
+      });
+      
+      // Comprobar si hay valor al cargar
+      if (input.value) {
+        input.parentElement.classList.add('focused');
+      }
+    });
+    
+    // Efecto de autocompletar usuarios de prueba
+    const testUsers = document.querySelectorAll('.test-user');
+    testUsers.forEach(user => {
+      user.addEventListener('click', function() {
+        const email = this.querySelector('.test-email').textContent;
+        const password = this.querySelector('.test-password').textContent;
+        
+        document.getElementById('user_email').value = email;
+        document.getElementById('user_password').value = password;
+        
+        // Activar estado de focused
+        document.getElementById('user_email').parentElement.classList.add('focused');
+        document.getElementById('user_password').parentElement.classList.add('focused');
+        
+        // Efecto visual de confirmación
+        this.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+          this.style.transform = 'scale(1)';
+        }, 200);
+      });
+    });
+    
+    // Animación de entrada para elementos
+    const formElements = document.querySelectorAll('.form-group, .remember-section, .form-actions, .form-links, .test-users');
+    formElements.forEach((el, index) => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      
+      setTimeout(() => {
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+      }, 100 * index);
+    });
+  });
+</script>
+
+<!-- Estilos específicos para el formulario -->
+<style>
+  .form-content {
+    animation: fadeIn 0.8s ease-out;
+  }
+  
+  .form-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  
+  .form-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 10px;
+    position: relative;
+    display: inline-block;
+  }
+  
+  .title-underline {
+    display: block;
+    width: 60px;
+    height: 4px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    margin: 10px auto;
+    border-radius: 2px;
+    animation: slideIn 0.8s ease-out 0.3s both;
+  }
+  
+  .form-subtitle {
+    color: #718096;
+    font-size: 16px;
+    animation: fadeIn 0.8s ease-out 0.5s both;
+  }
+  
+  .login-form {
+    margin-bottom: 30px;
+  }
+  
+  .form-group {
+    margin-bottom: 30px;
+    position: relative;
+  }
+  
+  .input-wrapper {
+    position: relative;
+  }
+  
+  .input-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #a0aec0;
+    width: 20px;
+    height: 20px;
+    z-index: 2;
+    transition: color 0.3s ease;
+  }
+  
+  .form-input {
+    width: 100%;
+    padding: 20px 20px 20px 52px;
+    font-size: 16px;
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .form-input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  }
+  
+  .input-label {
+    position: absolute;
+    left: 52px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #a0aec0;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    pointer-events: none;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+  }
+  
+  .required-asterisk {
+    color: #f56565;
+    margin-left: 4px;
+  }
+  
+  .form-input:focus + .input-label,
+  .form-input:not(:placeholder-shown) + .input-label,
+  .input-wrapper.focused .input-label {
+    top: 10px;
+    font-size: 12px;
+    color: #667eea;
+    transform: none;
+  }
+  
+  .input-line {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    transition: width 0.3s ease;
+    border-radius: 1px;
+  }
+  
+  .form-input:focus ~ .input-line {
+    width: 100%;
+  }
+  
+  .password-toggle {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #a0aec0;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    z-index: 2;
+  }
+  
+  .password-toggle:hover {
+    color: #667eea;
+    background: #edf2f7;
+  }
+  
+  .input-hint {
+    font-size: 12px;
+    color: #a0aec0;
+    margin-top: 6px;
+    margin-left: 16px;
+    animation: fadeIn 0.3s ease;
+  }
+  
+  .remember-section {
+    margin: 30px 0;
+    padding: 20px;
+    background: #f7fafc;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+  }
+  
+  .checkbox-label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  
+  .checkbox-input {
+    display: none;
+  }
+  
+  .checkbox-custom {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #cbd5e0;
+    border-radius: 6px;
+    margin-right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+  
+  .checkbox-input:checked + .checkbox-custom {
+    background: #667eea;
+    border-color: #667eea;
+  }
+  
+  .check-icon {
+    width: 10px;
+    height: 8px;
+    stroke: white;
+    stroke-width: 3;
+    fill: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  
+  .checkbox-input:checked + .checkbox-custom .check-icon {
+    opacity: 1;
+  }
+  
+  .checkbox-text {
+    font-size: 16px;
+    color: #4a5568;
+    font-weight: 500;
+  }
+  
+  .hint-text {
+    font-size: 13px;
+    color: #a0aec0;
+    margin-top: 8px;
+    margin-left: 32px;
+  }
+  
+  .form-actions {
+    margin-top: 40px;
+  }
+  
+  .submit-button {
+    width: 100%;
+    padding: 18px;
+    font-size: 16px;
+    font-weight: 600;
+    color: white;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .submit-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+  }
+  
+  .submit-button:active {
+    transform: translateY(0);
+  }
+  
+  .submit-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 12px;
+    color: #a0aec0;
+    font-size: 13px;
+  }
+  
+  .hint-icon {
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+  }
+  
+  .form-links {
+    margin-top: 40px;
+  }
+  
+  .links-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  
+  .link-item {
+    display: flex;
+    align-items: center;
+    padding: 16px;
+    background: #f7fafc;
+    border-radius: 12px;
+    text-decoration: none;
+    color: #4a5568;
+    transition: all 0.3s ease;
+    border: 1px solid #e2e8f0;
+  }
+  
+  .link-item:hover {
+    background: #edf2f7;
+    transform: translateY(-2px);
+    border-color: #cbd5e0;
+    color: #667eea;
+  }
+  
+  .link-icon {
+    width: 20px;
+    height: 20px;
+    margin-right: 12px;
+  }
+  
+  .link-text {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  
+  .divider {
+    display: flex;
+    align-items: center;
+    margin: 30px 0;
+  }
+  
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: #e2e8f0;
+  }
+  
+  .divider-text {
+    padding: 0 16px;
+    color: #a0aec0;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  
+  .social-login {
+    text-align: center;
+  }
+  
+  .social-text {
+    color: #718096;
+    margin-bottom: 20px;
+    font-size: 14px;
+  }
+  
+  .social-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+  
+  .social-button {
+    flex: 1;
+    padding: 14px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: not-allowed;
+    opacity: 0.6;
+    transition: all 0.3s ease;
+  }
+  
+  .social-button:hover {
+    opacity: 0.8;
+  }
+  
+  .social-icon {
+    width: 20px;
+    height: 20px;
+  }
+  
+  .social-button.google {
+    color: #db4437;
+    border-color: #e2e8f0;
+  }
+  
+  .social-button.github {
+    color: #333;
+    border-color: #e2e8f0;
+  }
+  
+  .social-note {
+    font-size: 12px;
+    color: #a0aec0;
+    font-style: italic;
+  }
+  
+  .test-users {
+    margin-top: 40px;
+    padding: 24px;
+    background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+  }
+  
+  .test-users-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  
+  .test-icon {
+    width: 20px;
+    height: 20px;
+    color: #667eea;
+    margin-right: 10px;
+  }
+  
+  .test-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #4a5568;
+  }
+  
+  .test-users-grid {
+    display: grid;
+    gap: 12px;
+  }
+  
+  .test-user {
+    display: flex;
+    align-items: center;
+    padding: 16px;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .test-user:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-color: #cbd5e0;
+  }
+  
+  .test-user.admin {
+    border-left: 4px solid #f56565;
+  }
+  
+  .test-user.moderator {
+    border-left: 4px solid #ed8936;
+  }
+  
+  .test-user.user {
+    border-left: 4px solid #48bb78;
+  }
+  
+  .test-user-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-right: 16px;
+    min-width: 50px;
+    text-align: center;
+  }
+  
+  .test-user.admin .test-user-badge {
+    background: #fed7d7;
+    color: #c53030;
+  }
+  
+  .test-user.moderator .test-user-badge {
+    background: #feebc8;
+    color: #9c4221;
+  }
+  
+  .test-user.user .test-user-badge {
+    background: #c6f6d5;
+    color: #276749;
+  }
+  
+  .test-user-info {
+    flex: 1;
+  }
+  
+  .test-email {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: #4a5568;
+    margin-bottom: 4px;
+  }
+  
+  .test-password {
+    display: block;
+    font-size: 12px;
+    color: #a0aec0;
+    font-family: 'Courier New', monospace;
+  }
+  
+  .test-note {
+    text-align: center;
+    font-size: 12px;
+    color: #a0aec0;
+    margin-top: 16px;
+    font-style: italic;
+  }
+  
+  /* Animaciones */
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  @keyframes slideIn {
+    from { 
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+    to { 
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  
+  @keyframes slideInRight {
+    from { 
+      opacity: 0;
+      transform: translateX(20px);
+    }
+    to { 
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  
+  /* Responsive */
+  @media (max-width: 640px) {
+    .links-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .social-buttons {
+      flex-direction: column;
+    }
+    
+    .form-input {
+      padding: 18px 18px 18px 48px;
+    }
+    
+    .input-label {
+      left: 48px;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .form-title {
+      font-size: 24px;
+    }
+    
+    .form-subtitle {
+      font-size: 14px;
+    }
+    
+    .test-user {
+      flex-direction: column;
+      text-align: center;
+    }
+    
+    .test-user-badge {
+      margin-right: 0;
+      margin-bottom: 12px;
+    }
+  }
+</style>

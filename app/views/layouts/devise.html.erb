@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>BlogApp - <%= content_for?(:title) ? yield(:title) : action_name.humanize %></title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-color: #0a1428; /* Azul oscuro LoL */
+      --secondary-color: #1e282d;
+      --accent-color: #c89b3c; /* Dorado LoL */
+      --accent-glow: #f0e6d2;
+      --text-color: #f0e6d2;
+      --input-bg: #1e2328;
+      --input-border: #3c3c41;
+      --input-focus: #c89b3c;
+      --danger-color: #c53030;
+      --success-color: #10b981;
+    }
+    
+    body {
+      font-family: 'Beaufort for LoL', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--primary-color);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: var(--text-color);
+      overflow-x: hidden;
+    }
+
+    /* Fuente similar a LoL (si no está disponible, usa Inter) */
+    @font-face {
+      font-family: 'Beaufort for LoL';
+      src: url('https://fonts.cdnfonts.com/css/beaufort-for-lol');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    /* Animaciones */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 5px var(--accent-glow); }
+      50% { box-shadow: 0 0 20px var(--accent-glow); }
+    }
+
+    @keyframes energy-flow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes sparkle {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 1; }
+    }
+
+    /* Contenedor principal */
+    .login-container {
+      display: flex;
+      width: 100%;
+      max-width: 1200px; /* Más ancho que antes */
+      min-height: 600px;
+      background: rgba(10, 20, 40, 0.95);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(200, 155, 60, 0.1);
+      animation: fadeIn 1s ease-out;
+    }
+
+    /* Columna izquierda: formulario */
+    .login-form {
+      flex: 1;
+      padding: 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(10, 20, 40, 0.9) 0%, rgba(30, 40, 45, 0.9) 100%);
+      animation: slideInLeft 0.8s ease-out;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Columna derecha: animación */
+    .login-animation {
+      flex: 1;
+      background: linear-gradient(-45deg, #0a1428, #1a1a2e, #16213e, #0f3460);
+      background-size: 400% 400%;
+      animation: energy-flow 15s ease infinite;
+      position: relative;
+      overflow: hidden;
+      animation: slideInRight 0.8s ease-out;
+    }
+
+    /* Logo y título */
+    .login-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .login-header h1 {
+      font-size: 42px;
+      font-weight: bold;
+      background: linear-gradient(to right, #c89b3c, #f0e6d2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .login-header p {
+      color: #a09b8c;
+      font-size: 16px;
+      letter-spacing: 1px;
+    }
+
+    /* Campos de formulario */
+    .form-group {
+      margin-bottom: 25px;
+      position: relative;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #f0e6d2;
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 18px 20px;
+      background: var(--input-bg);
+      border: 2px solid var(--input-border);
+      border-radius: 10px;
+      color: var(--text-color);
+      font-size: 16px;
+      transition: all 0.3s;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 15px rgba(200, 155, 60, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .form-input::placeholder {
+      color: #5b5a56;
+    }
+
+    /* Checkbox de Recordarme */
+    .remember-me {
+      display: flex;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .remember-me input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-right: 10px;
+      accent-color: var(--accent-color);
+      cursor: pointer;
+    }
+
+    .remember-me label {
+      color: #a09b8c;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    /* Botón de enviar */
+    .submit-btn {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, #c89b3c 0%, #785a28 100%);
+      color: #1e2328;
+      border: none;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(200, 155, 60, 0.4);
+      animation: pulse-glow 1s infinite;
+    }
+
+    .submit-btn:active {
+      transform: translateY(-1px);
+    }
+
+    .submit-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.7s;
+    }
+
+    .submit-btn:hover::before {
+      left: 100%;
+    }
+
+    /* Enlaces */
+    .login-links {
+      margin-top: 30px;
+      text-align: center;
+      padding-top: 25px;
+      border-top: 1px solid rgba(240, 230, 210, 0.1);
+    }
+
+    .login-links a {
+      color: var(--accent-color);
+      text-decoration: none;
+      font-size: 14px;
+      margin: 0 15px;
+      padding: 5px 0;
+      position: relative;
+      transition: color 0.3s;
+    }
+
+    .login-links a:hover {
+      color: var(--accent-glow);
+    }
+
+    .login-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: linear-gradient(to right, #c89b3c, #f0e6d2);
+      transition: width 0.3s;
+    }
+
+    .login-links a:hover::after {
+      width: 100%;
+    }
+
+    /* Mensajes flash */
+    .alert, .notice {
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin-bottom: 25px;
+      font-size: 14px;
+      animation: slideInLeft 0.5s ease-out;
+      position: relative;
+      border-left: 4px solid;
+    }
+
+    .alert {
+      background: rgba(197, 48, 48, 0.1);
+      color: #f8b4b4;
+      border-left-color: var(--danger-color);
+    }
+
+    .notice {
+      background: rgba(16, 185, 129, 0.1);
+      color: #a7f3d0;
+      border-left-color: var(--success-color);
+    }
+
+    /* Animación de la columna derecha */
+    .particles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      background: radial-gradient(circle, var(--accent-color) 0%, transparent 70%);
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .energy-orb {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(200, 155, 60, 0.3) 0%, transparent 70%);
+      border-radius: 50%;
+      animation: float 8s ease-in-out infinite;
+      filter: blur(20px);
+    }
+
+    .runes {
+      position: absolute;
+      font-size: 24px;
+      color: rgba(200, 155, 60, 0.5);
+      animation: sparkle 3s ease-in-out infinite;
+    }
+
+    /* Efectos de brillo */
+    .glow-effect {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 50%, rgba(200, 155, 60, 0.1) 0%, transparent 50%);
+      animation: pulse-glow 4s ease-in-out infinite;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .login-container {
+        flex-direction: column;
+        max-width: 600px;
+      }
+
+      .login-form {
+        padding: 40px;
+      }
+
+      .login-animation {
+        min-height: 300px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .login-form {
+        padding: 30px 20px;
+      }
+
+      .login-header h1 {
+        font-size: 32px;
+      }
+
+      .form-input {
+        padding: 15px;
+      }
+
+      .submit-btn {
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <!-- Columna izquierda: Formulario -->
+    <div class="login-form">
+      <div class="login-header">
+        <h1>Blog del Saber</h1>
+        <p>Domina el arte del conocimiento</p>
+      </div>
+
+      <% if notice %>
+        <div class="notice"><%= notice %></div>
+      <% end %>
+      
+      <% if alert %>
+        <div class="alert"><%= alert %></div>
+      <% end %>
+
+      <%= yield %>
+    </div>
+
+    <!-- Columna derecha: Animación -->
+    <div class="login-animation">
+      <!-- Efecto de brillo -->
+      <div class="glow-effect"></div>
+      
+      <!-- Partículas -->
+      <div class="particles" id="particles"></div>
+      
+      <!-- Orbes de energía -->
+      <div class="energy-orb" style="top: 20%; left: 20%; animation-delay: 0s;"></div>
+      <div class="energy-orb" style="bottom: 20%; right: 20%; animation-delay: 2s;"></div>
+      
+      <!-- Runas decorativas -->
+      <div class="runes" style="top: 15%; left: 15%;">⚔</div>
+      <div class="runes" style="top: 25%; right: 20%;">🛡</div>
+      <div class="runes" style="bottom: 30%; left: 25%;">✨</div>
+      <div class="runes" style="bottom: 20%; right: 15%;">🔥</div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Generar partículas dinámicas
+      const particlesContainer = document.getElementById('particles');
+      const particleCount = 20;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        
+        // Tamaño aleatorio
+        const size = Math.random() * 10 + 2;
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        
+        // Color con variación
+        const opacity = Math.random() * 0.5 + 0.1;
+        particle.style.background = `radial-gradient(circle, rgba(200, 155, 60, ${opacity}) 0%, transparent 70%)`;
+        
+        // Posición aleatoria
+        particle.style.left = `${Math.random() * 100}%`;
+        particle.style.top = `${Math.random() * 100}%`;
+        
+        // Animación personalizada
+        const duration = Math.random() * 10 + 10;
+        const delay = Math.random() * 5;
+        particle.style.animation = `float ${duration}s ease-in-out ${delay}s infinite`;
+        
+        particlesContainer.appendChild(particle);
+      }
+      
+      // Efecto de sonido al pasar sobre el botón (opcional)
+      const submitBtn = document.querySelector('.submit-btn');
+      if (submitBtn) {
+        submitBtn.addEventListener('mouseenter', function() {
+          // Puedes agregar un sonido aquí si lo deseas
+          // new Audio('/sounds/hover.mp3').play();
+        });
+      }
+      
+      // Efecto de escritura automática para placeholder de email
+      const emailInput = document.querySelector('input[type="email"]');
+      if (emailInput) {
+        const placeholders = [
+          "Summoner@rift.com",
+          "Campeon@demacia.com",
+          "Invocador@noxus.com"
+        ];
+        let currentIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        let typingSpeed = 100;
+        
+        function typeEffect() {
+          const currentPlaceholder = placeholders[currentIndex];
+          
+          if (isDeleting) {
+            emailInput.placeholder = currentPlaceholder.substring(0, charIndex - 1);
+            charIndex--;
+            typingSpeed = 50;
+          } else {
+            emailInput.placeholder = currentPlaceholder.substring(0, charIndex + 1);
+            charIndex++;
+            typingSpeed = 100;
+          }
+          
+          if (!isDeleting && charIndex === currentPlaceholder.length) {
+            isDeleting = true;
+            setTimeout(typeEffect, 1500); // Pausa al completar
+          } else if (isDeleting && charIndex === 0) {
+            isDeleting = false;
+            currentIndex = (currentIndex + 1) % placeholders.length;
+            setTimeout(typeEffect, 500); // Pausa antes de empezar nueva palabra
+          } else {
+            setTimeout(typeEffect, typingSpeed);
+          }
+        }
+        
+        // Iniciar después de un segundo
+        setTimeout(typeEffect, 1000);
+      }
+      
+      // Efecto de vibración en inputs al focus
+      const inputs = document.querySelectorAll('.form-input');
+      inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+          this.style.transform = 'translateY(-2px) scale(1.02)';
+        });
+        
+        input.addEventListener('blur', function() {
+          this.style.transform = 'translateY(0) scale(1)';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

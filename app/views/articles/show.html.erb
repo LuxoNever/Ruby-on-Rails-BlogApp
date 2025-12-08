@@ -1,0 +1,954 @@
+<div class="article-show-container">
+  <!-- Navegación -->
+  <nav class="article-navigation">
+    <%= link_to articles_path, class: "back-button" do %>
+      <svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+              d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+      </svg>
+      <span>Volver a artículos</span>
+    <% end %>
+    
+    <div class="nav-actions">
+      <% if can? :update, @article %>
+        <%= link_to edit_article_path(@article), class: "nav-button edit" do %>
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+          </svg>
+          <span>Editar</span>
+        <% end %>
+      <% end %>
+      
+      <% if can? :destroy, @article %>
+        <%= button_to article_path(@article), 
+              method: :delete,
+              class: "nav-button delete",
+              form: { 
+                data: { 
+                  turbo_confirm: "¿Estás seguro de eliminar '#{@article.title}'?"
+                },
+                class: "delete-form"
+              } do %>
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+          <span>Eliminar</span>
+        <% end %>
+      <% end %>
+    </div>
+  </nav>
+
+  <!-- Mensaje flash -->
+  <% if notice %>
+    <div class="article-notice">
+      <svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      <%= notice %>
+      <button class="notice-close" onclick="this.parentElement.style.display='none'">×</button>
+    </div>
+  <% end %>
+
+  <!-- Artículo -->
+  <article class="article-detail">
+    <!-- Encabezado del artículo -->
+    <header class="article-header">
+      <div class="article-meta">
+        <div class="author-section">
+          <div class="author-avatar-large">
+            <%= @article.user.email[0].upcase %>
+          </div>
+          <div class="author-details">
+            <div class="author-name"><%= @article.user.email %></div>
+            <div class="author-badges">
+              <span class="author-role <%= @article.user.role %>"><%= @article.user.role %></span>
+              <span class="publication-date">
+                <svg class="date-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <%= @article.created_at.strftime("%d de %B, %Y") %>
+              </span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="article-stats-large">
+          <div class="stat">
+            <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span><%= calculate_reading_time(@article.content) %> min lectura</span>
+          </div>
+          <div class="stat">
+            <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <span><%= @article.content.split.size %> palabras</span>
+          </div>
+          <div class="stat">
+            <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            <span>Actualizado <%= time_ago_in_words(@article.updated_at) %> atrás</span>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="article-title-large"><%= @article.title %></h1>
+      
+      <div class="article-tags-large">
+        <span class="tag reading-tag">
+          <%= calculate_reading_time(@article.content) %> min lectura
+        </span>
+        <span class="tag <%= @article.user.role %>-tag">
+          <%= @article.user.role %>
+        </span>
+        <span class="tag date-tag">
+          <%= @article.created_at.strftime("%b %Y") %>
+        </span>
+        
+        <!-- Estado del artículo (Publicado/Borrador) -->
+        <span class="tag <%= @article.published? ? 'published-tag' : 'draft-tag' %>">
+          <% if @article.published? %>
+            <svg class="tag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Publicado
+          <% else %>
+            <svg class="tag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Borrador
+          <% end %>
+        </span>
+      </div>
+      
+      <!-- Botones de publicar/despublicar -->
+      <% if can?(:update, @article) %>
+        <div class="publish-actions">
+          <% if @article.published? %>
+            <%= button_to "Marcar como borrador", 
+                  unpublish_article_path(@article),
+                  method: :patch,
+                  class: "action-button unpublish",
+                  form: {
+                    data: { 
+                      turbo_confirm: "¿Estás seguro de ocultar este artículo del público? Solo tú y los administradores podrán verlo.",
+                      controller: "confirm"
+                    },
+                    class: "publish-form"
+                  } %>
+          <% else %>
+            <%= button_to "Publicar artículo", 
+                  publish_article_path(@article),
+                  method: :patch,
+                  class: "action-button publish",
+                  form: {
+                    data: { 
+                      turbo_confirm: "¿Estás seguro de publicar este artículo? Será visible para todos los usuarios.",
+                      controller: "confirm"
+                    },
+                    class: "publish-form"
+                  } %>
+          <% end %>
+        </div>
+      <% end %>
+    </header>
+
+    <!-- Contenido del artículo -->
+    <div class="article-content">
+      <div class="content-wrapper">
+        <%= simple_format(@article.content, {}, sanitize: false) %>
+      </div>
+    </div>
+
+    <!-- Footer del artículo -->
+    <footer class="article-footer-large">
+      <div class="footer-section">
+        <h3 class="footer-title">Sobre el autor</h3>
+        <div class="author-card">
+          <div class="author-avatar-footer">
+            <%= @article.user.email[0].upcase %>
+          </div>
+          <div class="author-info-footer">
+            <div class="author-name-footer"><%= @article.user.email %></div>
+            <div class="author-role-footer <%= @article.user.role %>"><%= @article.user.role %></div>
+            <div class="author-stats">
+              <span><%= @article.user.articles.count %> artículos publicados</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="footer-section">
+        <h3 class="footer-title">Compartir artículo</h3>
+        <div class="share-buttons">
+          <button class="share-button twitter" onclick="shareOnTwitter()">
+            <svg class="share-icon" viewBox="0 0 24 24">
+              <path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z"/>
+            </svg>
+            Twitter
+          </button>
+          <button class="share-button linkedin" onclick="shareOnLinkedIn()">
+            <svg class="share-icon" viewBox="0 0 24 24">
+              <path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/>
+              <circle cx="4" cy="4" r="2"/>
+            </svg>
+            LinkedIn
+          </button>
+          <button class="share-button copy" onclick="copyArticleLink()">
+            <svg class="share-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                    d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
+            Copiar enlace
+          </button>
+        </div>
+      </div>
+    </footer>
+  </article>
+
+  <!-- Navegación entre artículos -->
+  <div class="article-navigation-bottom">
+    <% if @previous_article = @article.previous %>
+      <%= link_to @previous_article, class: "nav-link prev" do %>
+        <svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        <div class="nav-content">
+          <span class="nav-label">Artículo anterior</span>
+          <span class="nav-title"><%= truncate(@previous_article.title, length: 50) %></span>
+        </div>
+      <% end %>
+    <% end %>
+    
+    <% if @next_article = @article.next %>
+      <%= link_to @next_article, class: "nav-link next" do %>
+        <div class="nav-content">
+          <span class="nav-label">Siguiente artículo</span>
+          <span class="nav-title"><%= truncate(@next_article.title, length: 50) %></span>
+        </div>
+        <svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<style>
+  /* Estilos para la vista show del artículo */
+  .article-show-container {
+    animation: fadeIn 0.8s ease-out;
+  }
+  
+  .article-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #f1f5f9;
+  }
+  
+  .back-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    color: #475569;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+  
+  .back-button:hover {
+    background: #e2e8f0;
+    color: #334155;
+  }
+  
+  .back-icon {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .nav-actions {
+    display: flex;
+    gap: 12px;
+  }
+  
+  .nav-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+  }
+  
+  .nav-button.edit {
+    background: #fef3c7;
+    color: #d97706;
+  }
+  
+  .nav-button.edit:hover {
+    background: #fde68a;
+  }
+  
+  .nav-button.delete {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+  
+  .nav-button.delete:hover {
+    background: #fecaca;
+  }
+  
+  .nav-icon {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .delete-form {
+    margin: 0;
+    padding: 0;
+    display: inline;
+  }
+  
+  .article-notice {
+    display: flex;
+    align-items: center;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    border: 2px solid #a7f3d0;
+    border-radius: 12px;
+    color: #065f46;
+    margin-bottom: 30px;
+    animation: slideDown 0.5s ease-out;
+  }
+  
+  .notice-icon {
+    width: 20px;
+    height: 20px;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+  
+  .notice-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: #065f46;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .article-detail {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 40px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+  }
+  
+  .article-header {
+    padding: 40px;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-bottom: 1px solid #e2e8f0;
+  }
+  
+  .article-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  
+  .author-section {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  
+  .author-avatar-large {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 24px;
+  }
+  
+  .author-details {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .author-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 4px;
+  }
+  
+  .author-badges {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  
+  .author-role {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .author-role.admin {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+  
+  .author-role.moderator {
+    background: #fef3c7;
+    color: #d97706;
+  }
+  
+  .author-role.user {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+  
+  .publication-date {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #64748b;
+    font-size: 14px;
+  }
+  
+  .date-icon {
+    width: 16px;
+    height: 16px;
+  }
+  
+  .article-stats-large {
+    display: flex;
+    gap: 20px;
+  }
+  
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #64748b;
+    font-size: 14px;
+  }
+  
+  .stat-icon {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .article-title-large {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #1e293b;
+    line-height: 1.2;
+    margin-bottom: 20px;
+  }
+  
+  .article-tags-large {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .tag-icon {
+    width: 14px;
+    height: 14px;
+  }
+  
+  .reading-tag {
+    background: #ecfdf5;
+    color: #059669;
+  }
+  
+  .admin-tag {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+  
+  .moderator-tag {
+    background: #fef3c7;
+    color: #d97706;
+  }
+  
+  .user-tag {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+  
+  .date-tag {
+    background: #f3f4f6;
+    color: #4b5563;
+  }
+  
+  .published-tag {
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+  }
+  
+  .draft-tag {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+  }
+  
+  /* Estilos para los botones de publicación */
+  .publish-actions {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #e2e8f0;
+  }
+  
+  .action-button.publish,
+  .action-button.unpublish {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+  }
+  
+  .action-button.publish {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+  }
+  
+  .action-button.publish:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+  }
+  
+  .action-button.unpublish {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+  }
+  
+  .action-button.unpublish:hover {
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+  }
+  
+  .publish-form {
+    margin: 0;
+    padding: 0;
+  }
+  
+  .article-content {
+    padding: 40px;
+  }
+  
+  .content-wrapper {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  
+  .content-wrapper p {
+    font-size: 1.125rem;
+    line-height: 1.8;
+    color: #374151;
+    margin-bottom: 1.5em;
+  }
+  
+  .content-wrapper h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-top: 2em;
+    margin-bottom: 1em;
+  }
+  
+  .content-wrapper h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin-top: 1.5em;
+    margin-bottom: 0.75em;
+  }
+  
+  .content-wrapper strong {
+    color: #1e293b;
+  }
+  
+  .content-wrapper em {
+    color: #4b5563;
+  }
+  
+  .article-footer-large {
+    padding: 40px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 40px;
+  }
+  
+  .footer-section {
+    animation: slideUp 0.6s ease-out;
+  }
+  
+  .footer-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 20px;
+  }
+  
+  .author-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+  }
+  
+  .author-avatar-footer {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 20px;
+  }
+  
+  .author-info-footer {
+    flex: 1;
+  }
+  
+  .author-name-footer {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 4px;
+  }
+  
+  .author-role-footer {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  
+  .author-role-footer.admin {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+  
+  .author-role-footer.moderator {
+    background: #fef3c7;
+    color: #d97706;
+  }
+  
+  .author-role-footer.user {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+  
+  .author-stats {
+    font-size: 13px;
+    color: #64748b;
+  }
+  
+  .share-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  
+  .share-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+  }
+  
+  .share-button.twitter {
+    background: #1da1f2;
+    color: white;
+  }
+  
+  .share-button.twitter:hover {
+    background: #0d8bd9;
+  }
+  
+  .share-button.linkedin {
+    background: #0077b5;
+    color: white;
+  }
+  
+  .share-button.linkedin:hover {
+    background: #005582;
+  }
+  
+  .share-button.copy {
+    background: #f3f4f6;
+    color: #374151;
+  }
+  
+  .share-button.copy:hover {
+    background: #e5e7eb;
+  }
+  
+  .share-icon {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .article-navigation-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    margin-top: 40px;
+  }
+  
+  .nav-link {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 24px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+  }
+  
+  .nav-link:hover {
+    border-color: #3b82f6;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  }
+  
+  .nav-link.prev {
+    text-align: left;
+  }
+  
+  .nav-link.next {
+    text-align: right;
+    flex-direction: row-reverse;
+  }
+  
+  .nav-arrow {
+    width: 24px;
+    height: 24px;
+    color: #64748b;
+    flex-shrink: 0;
+  }
+  
+  .nav-content {
+    flex: 1;
+  }
+  
+  .nav-label {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  
+  .nav-title {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e293b;
+    line-height: 1.4;
+  }
+  
+  /* Animaciones */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  /* Responsive */
+  @media (max-width: 768px) {
+    .article-navigation {
+      flex-direction: column;
+      gap: 16px;
+      align-items: stretch;
+    }
+    
+    .nav-actions {
+      justify-content: center;
+    }
+    
+    .article-meta {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
+    .article-stats-large {
+      width: 100%;
+      justify-content: space-between;
+    }
+    
+    .article-title-large {
+      font-size: 1.75rem;
+    }
+    
+    .article-header,
+    .article-content {
+      padding: 24px;
+    }
+    
+    .article-footer-large {
+      padding: 24px;
+      grid-template-columns: 1fr;
+    }
+    
+    .article-navigation-bottom {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<script>
+  // Helper para calcular tiempo de lectura
+  function calculateReadingTime(text) {
+    const wordsPerMinute = 200;
+    const wordCount = text.trim().split(/\s+/).length;
+    const readingTime = Math.ceil(wordCount / wordsPerMinute);
+    return readingTime < 1 ? 1 : readingTime;
+  }
+  
+  // Inicializar tiempo de lectura
+  document.addEventListener('DOMContentLoaded', function() {
+    const readingTimeElement = document.querySelector('.reading-tag');
+    if (readingTimeElement) {
+      const articleContent = document.querySelector('.content-wrapper')?.textContent || '';
+      const time = calculateReadingTime(articleContent);
+      readingTimeElement.textContent = `${time} min lectura`;
+    }
+  });
+  
+  // Funciones para compartir
+  function shareOnTwitter() {
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent('<%= @article.title %>');
+    window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank');
+  }
+  
+  function shareOnLinkedIn() {
+    const url = encodeURIComponent(window.location.href);
+    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, '_blank');
+  }
+  
+  function copyArticleLink() {
+    const url = window.location.href;
+    navigator.clipboard.writeText(url).then(() => {
+      // Mostrar notificación
+      alert('Enlace copiado al portapapeles');
+    });
+  }
+</script>

@@ -1,0 +1,18 @@
+<% if can?(:update, article) || can?(:destroy, article) %>
+  <div class="btn-group" role="group">
+    <% if can?(:update, article) %>
+      <%= link_to "Editar", edit_article_path(article), 
+          class: "btn btn-sm btn-outline-primary" %>
+    <% end %>
+    
+    <% if can?(:destroy, article) %>
+      <%= link_to "Eliminar", article, 
+          method: :delete, 
+          data: { 
+            confirm: "¿Estás seguro de eliminar '#{article.title}'?",
+            turbo_confirm: "¿Estás seguro de eliminar '#{article.title}'?"
+          }, 
+          class: "btn btn-sm btn-outline-danger" %>
+    <% end %>
+  </div>
+<% end %>
